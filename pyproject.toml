@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recql-postgres"
+version = "0.1.0"
+description = "RecQL postgres backend plugin"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+  "recql>=0.1.0",
+  "asyncpg>=0.29",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23"]
+
+[project.urls]
+Homepage = "https://github.com/recql/recql-python-postgres"
+Repository = "https://github.com/recql/recql-python-postgres"
+
+[project.entry-points."recql.backends"]
+postgres = "recql_postgres:open_registry"
+postgresql = "recql_postgres:open_registry"
+pg = "recql_postgres:open_registry"
+
+[project.entry-points."recql.dialects"]
+postgres = "recql_postgres.dialect:register"
+postgresql = "recql_postgres.dialect:register"
+pg = "recql_postgres.dialect:register"
+
+[project.entry-points."recql.connectors"]
+postgres = "recql_postgres.connect:open_connection"
+postgresql = "recql_postgres.connect:open_connection"
+pg = "recql_postgres.connect:open_connection"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["recql_postgres*"]
+
+[tool.setuptools.package-data]
+recql_postgres = ["queries.yaml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+["tests"]
+pythonpath = ["."]

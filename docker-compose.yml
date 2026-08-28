@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    container_name: recql-postgres-test
+    environment:
+      POSTGRES_USER: recql
+      POSTGRES_PASSWORD: recql
+      POSTGRES_DB: recql
+    # Default host port 55436 so we don't fight playground Postgres on 55435.
+    ports:
+      - "${PG_PORT:-55436}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recql -d recql"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    volumes:
+      # PG 18+ images expect the mount at /var/lib/postgresql (not .../data).
+      - recql_pg_test_data:/var/lib/postgresql
+
+  conformance:
+    build:
+      context: .
+      dockerfile: Dockerfile.conformance
+    container_name: recql-postgres-conformance
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RECQL_PG_DSN: postgres://recql:recql@postgres:5432/recql
+      RECQL_CORE_MOUNT: /deps/core
+      RECQL_PLAYGROUND_MOUNT: /deps/playground
+      RECQL_PACK_MOUNT: /pack
+    volumes:
+      - ./:/pack
+      - ${RECQL_CORE_PATH:-../recql-python-core}:/deps/core:ro
+      - ${RECQL_PLAYGROUND_PATH:-../recql-playground}:/deps/playground:ro
+    working_dir: /pack
+    profiles: ["conformance"]
+
+volumes:
+  recql_pg_test_data:
