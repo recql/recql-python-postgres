@@ -50,6 +50,9 @@ async def postgres_registry(
     **_kwargs: Any,
 ) -> PluginRegistry:
     """Build Postgres plugin registry; optionally warm ranking models from catalog."""
+    if plugin_cfg is None and catalog is not None:
+        from recql.plugins.factory import plugin_config
+        plugin_cfg = plugin_config(catalog, "postgres")
     cfg = dict(plugin_cfg or {})
     if dims is None:
         dims = _dims_from_catalog(catalog, default=8)
