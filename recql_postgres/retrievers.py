@@ -30,6 +30,7 @@ class PostgresTextSearchRetriever(Retriever):
         encoder=None,
         lexical_backend: str = "auto",
         lexical_enabled: bool | None = None,
+        bindings: DataBindings | None = None,
     ) -> None:
         self.pool = pool
         self.dims = dims
@@ -37,6 +38,7 @@ class PostgresTextSearchRetriever(Retriever):
         self.lexical_backend = lexical_backend
         self.lexical_enabled = lexical_enabled
         self._resolved_lexical = None
+        self.bindings = bindings
 
     def supports_prefilter(self, expr: A.Expr | str | None) -> bool:
         return supports_prefilter("text_search", expr)
@@ -74,7 +76,7 @@ class PostgresTextSearchRetriever(Retriever):
             if settings["enabled"] is not None:
                 self.lexical_enabled = settings["enabled"]
 
-        bindings = _bindings(req)
+        bindings = self.bindings or _bindings(req)
         renderer = QueryRenderer(bindings)
         items = bindings.entity(req.entity_type)
         ref = getattr(mode, "text_embedding_ref", None) or (
@@ -162,9 +164,10 @@ class PostgresTextSearchRetriever(Retriever):
 
 
 class PostgresSimilarityRetriever(Retriever):
-    def __init__(self, pool, *, dims: int = 8) -> None:
+    def __init__(self, pool, *, dims: int = 8, bindings: DataBindings | None = None) -> None:
         self.pool = pool
         self.dims = dims
+        self.bindings = bindings
 
     def supports_prefilter(self, expr: A.Expr | str | None) -> bool:
         return supports_prefilter("similarity", expr)
@@ -179,7 +182,7 @@ class PostgresSimilarityRetriever(Retriever):
         emb_ref = step.embedding_ref
         enc = step.query_encoder
         etype = getattr(enc, "type", None)
-        bindings = _bindings(req)
+        bindings = self.bindings or _bindings(req)
         renderer = QueryRenderer(bindings)
         items = bindings.entity(req.entity_type)
         emb = bindings.embedding_store_for(str(emb_ref or "als"), req.entity_type)

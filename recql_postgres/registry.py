@@ -64,7 +64,7 @@ async def postgres_registry(
         lexical_enabled = cfg["lexical_enabled"]
 
     resolved = bindings or (
-        bindings_from_catalog(catalog) if catalog is not None else default_fixture_bindings(backend="postgres")
+        bindings_from_catalog(catalog, backend="postgres") if catalog is not None else default_fixture_bindings(backend="postgres")
     )
     lex = lexical_settings_from_catalog(catalog)
     if lexical_enabled is None:
@@ -98,8 +98,9 @@ async def postgres_registry(
         encoder=encoder,
         lexical_backend=lexical_backend,
         lexical_enabled=lexical_enabled,
+        bindings=resolved,
     )
-    sim = PostgresSimilarityRetriever(pool, dims=dims)
+    sim = PostgresSimilarityRetriever(pool, dims=dims, bindings=resolved)
     model_scorer = PostgresModelScorer(pool, catalog=catalog, bindings=resolved)
     registry = PluginRegistry(
         retrievers={
